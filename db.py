@@ -26,6 +26,20 @@ async def init():
         import asyncpg
         _pool = await asyncpg.create_pool(url, min_size=1, max_size=2, statement_cache_size=0)
     await _query("CREATE TABLE IF NOT EXISTS requisites (name TEXT PRIMARY KEY, body TEXT NOT NULL)")
+    await _query("CREATE TABLE IF NOT EXISTS channels (chat BIGINT PRIMARY KEY, title TEXT NOT NULL)")
+
+
+async def add_channel(chat, title):
+    await _query("INSERT INTO channels (chat, title) VALUES (?,?) "
+                 "ON CONFLICT (chat) DO UPDATE SET title=excluded.title", chat, title)
+
+
+async def channels():
+    return [(r[0], r[1]) for r in await _query("SELECT chat, title FROM channels ORDER BY title")]
+
+
+async def drop_channel(chat):
+    await _query("DELETE FROM channels WHERE chat=?", chat)
 
 
 async def put(name, body):

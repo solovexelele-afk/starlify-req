@@ -17,6 +17,7 @@ from dotenv import load_dotenv
 
 import db
 import platega
+import posting
 
 load_dotenv()
 log = logging.getLogger("req")
@@ -24,12 +25,13 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 OWNERS = {int(x) for x in os.getenv("OWNER_IDS", "").replace(" ", "").split(",") if x.isdigit()}
 PAY_KEY = os.getenv("STARLIFY_PAY_KEY", "").strip()
 PAY_URL = os.getenv("STARLIFY_PAY_URL", "https://starlify.xyz").strip().rstrip("/")
-RESERVED = {"start", "help", "set", "del", "list", "id", "sp"}
+RESERVED = {"start", "help", "set", "del", "list", "id", "sp", "post", "add", "cancel"}
 HELP = ("<b>Реквизиты</b>\n\n"
         "Сохранить: <code>/set ru card</code>, а со следующей строки сам текст\n"
         "Отправить: <code>/ru card</code>\n"
         "Список: /list\nУдалить: <code>/del ru card</code>\n\n"
         "Рубли через Platega: <code>/ru card 500</code> или <code>/ru sbp 500 за звёзды</code>\n"
+        "Пост в каналы с закреплением: /post, добавить канал: <code>/add @канал</code>\n"
         "Счёт Starlify Pay: <code>/sp 3usdt</code> или <code>/sp 1.5 gram за дизайн</code>\n\n"
         "В любом чате: напиши имя этого бота и название, например <code>ru card</code>.")
 router = Router()
@@ -253,6 +255,7 @@ async def main():
     await db.init()
     bot = Bot(BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML", link_preview_is_disabled=True))
     dp = Dispatcher()
+    dp.include_router(posting.build(OWNERS))      # раньше общего обработчика команд
     dp.include_router(router)
     tasks = [asyncio.create_task(watch(bot))]
     if os.getenv("PORT"):
