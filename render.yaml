@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: starlify-req
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    healthCheckPath: /
+    envVars:
+      - {key: BOT_TOKEN, sync: false}
+      - {key: OWNER_IDS, sync: false}
+      - {key: STARLIFY_PAY_KEY, sync: false}
+      - {key: PLATEGA_MERCHANT_ID, sync: false}
+      - {key: PLATEGA_SECRET, sync: false}
+      - {key: DATABASE_URL, sync: false}
